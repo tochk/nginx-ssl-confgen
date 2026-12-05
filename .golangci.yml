@@ -1,0 +1,66 @@
+version: "2"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - copyloopvar
+    - errname
+    - errorlint
+    - gocheckcompilerdirectives
+    - gocritic
+    - gosec
+    - intrange
+    - misspell
+    - modernize
+    - nilerr
+    - nilnesserr
+    - nolintlint
+    - perfsprint
+    - predeclared
+    - revive
+    - sloglint
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+
+  settings:
+    gosec:
+      excludes:
+        # The tool runs nginx, systemctl and certbot with user-supplied
+        # domains and email by design; exec.Command does not use a shell.
+        - G204
+      config:
+        # nginx site configs and the challenge webroot must be readable by
+        # the nginx worker user.
+        G301: "0755"
+        G306: "0644"
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    sloglint:
+      no-global: all
+      static-msg: true
+      key-naming-case: snake
+
+  exclusions:
+    rules:
+      # Tests read golden files, run the nginx binary from NGINX_BIN and use
+      # fixture structs with "PrivateKey" fields: all gosec false positives.
+      - path: _test\.go
+        linters: [gosec]
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      # Without it, the dot-less module path is mistaken for a std package.
+      module-path: nginx-ssl-confgen
+    goimports:
+      local-prefixes:
+        - nginx-ssl-confgen

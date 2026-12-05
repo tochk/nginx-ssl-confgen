@@ -2,3 +2,4 @@
 bin
 tmp
 *.deb
+coverage.out

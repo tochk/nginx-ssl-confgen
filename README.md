@@ -1,5 +1,7 @@
 # Nginx config generator (nginx-ssl-confgen)
 
+[![CI](https://github.com/tochk/nginx-ssl-confgen/actions/workflows/ci.yml/badge.svg)](https://github.com/tochk/nginx-ssl-confgen/actions/workflows/ci.yml)
+
 Simple nginx config generator with let's encrypt support
 
 ## Prerequisites
@@ -38,7 +40,7 @@ Usage of nginx-ssl-confgen:
   -proxy-pass string
         proxy pass server
   -servers string
-        comma-separeted domains list
+        comma-separated domains list
   -ssl-full-chain string
         ssl full chain path
   -ssl-private-key string
@@ -62,7 +64,8 @@ If your certbot package does not have `certbot.timer`, add the following line to
 
 ### Prerequisites
 
-- go 1.20
+- go 1.26 or newer
+- dpkg-deb (for deb packages)
 
 ### Building binary
 
@@ -84,8 +87,34 @@ OR
 make build-deb-arm64 # arm64 deb package
 ```
 
+Binaries and packages are written to `bin/`.
+
+## Development
+
+```shell
+make test # unit tests
+make lint # golangci-lint v2, configured in .golangci.yml
+make fmt  # format code
+```
+
+Generated configs are compared with the golden files in
+`internal/app/templates/testdata`; after an intended template change, refresh
+them with `go test ./internal/app/templates/ -update`.
+
+To also check the generated configs with a real `nginx -t`, point `NGINX_BIN`
+at an nginx binary. `nginx -t` binds ports 80 and 443, so either lower
+`net.ipv4.ip_unprivileged_port_start` or run the test in a user namespace:
+
+```shell
+NGINX_BIN=$(command -v nginx) unshare -rn go test ./internal/app/templates/
+```
+
+CI (`.github/workflows/ci.yml`) runs the tests, including the nginx check, on
+the two supported Go releases, runs the linter, and builds the binaries and deb
+packages.
+
 # TODO
 
-- [ ] Tests
-- [ ] Linters
+- [x] Tests
+- [x] Linters
 - [ ] RPM builds
